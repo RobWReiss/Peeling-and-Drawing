@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bar Tolerance Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cal:#b9c3c9;--bg:#e9edef;--card:#fff;--ink:#17252e;--mute:#566872;--line:#c5d0d6;--steel:#2d6286;--bright:#cfd8de;--black:#2b2f31;--ok:#1f8a4c;--bad:#d1481c;--band:#2d628633;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cal:#8393a0;--bg:#12191d;--card:#1b262c;--ink:#e6edf0;--mute:#9bb0ba;--line:#33444d;--steel:#6fb0da;--bright:#aab8c0;--black:#0c0f10;--ok:#4cc58a;--bad:#ff7a4d;--band:#6fb0da33}}
+:root[data-theme="dark"]{--cal:#8393a0;--bg:#12191d;--card:#1b262c;--ink:#e6edf0;--mute:#9bb0ba;--line:#33444d;--steel:#6fb0da;--bright:#aab8c0;--black:#0c0f10;--ok:#4cc58a;--bad:#ff7a4d;--band:#6fb0da33}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;margin:0 0 6px;line-height:1.1}
+h1{font-size:2.2rem}h2{font-size:1.5rem}
+p{margin:6px 0 10px;max-width:68ch}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;font:700 1.15rem 'Barlow Condensed',sans-serif;padding:10px;border:2px solid var(--steel);background:transparent;color:var(--steel);border-radius:6px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--steel);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row label{min-width:9.5em;font-weight:600}
+input[type=range]{flex:1;min-width:150px;accent-color:var(--steel);height:30px}
+.chip{font:600 1rem Barlow,sans-serif;padding:7px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--steel);background:var(--steel);color:var(--bg)}
+.act{font:700 1.1rem 'Barlow Condensed',sans-serif;padding:10px 20px;border:0;border-radius:6px;background:var(--steel);color:var(--bg);cursor:pointer}
+.act.bad{background:var(--bad);color:#fff}.act.ok{background:var(--ok);color:#fff}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.big{font:700 2rem 'Barlow Condensed',sans-serif}
+.lim{display:flex;gap:18px;flex-wrap:wrap}.lim div{flex:1;min-width:110px;background:var(--bg);border-radius:6px;padding:8px 12px}
+.lim small{color:var(--mute);display:block}
+.num{font:700 1.7rem 'Barlow Condensed',sans-serif}
+svg{width:100%;height:auto;display:block}
+.fb{padding:10px 14px;border-left:6px solid var(--line);background:var(--bg);margin-top:10px;border-radius:4px}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.lcd{font:700 2.6rem 'Barlow Condensed',monospace;background:#c9d6b8;color:#1b2b14;display:inline-block;padding:2px 14px;border-radius:4px;letter-spacing:.05em}
+.hide{display:none}
+.hd{background:#1f3a4d;color:#fff;padding:16px 20px;border-radius:8px;border-bottom:5px solid #e0702b;margin-bottom:6px}
+.hd h1{color:#fff;margin:0}.hd span{color:#b8cad6}
+.card{box-shadow:0 2px 6px #0000001a}
+.cap{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:.95rem;margin:6px 0 4px}.cap span{flex:1}.cap span:nth-child(2){text-align:center}.cap span:last-child{text-align:right}
+@keyframes belt{to{transform:translateX(40px)}}@keyframes dash{to{stroke-dashoffset:-28}}
+@keyframes shav{0%{transform:translate(0,0);opacity:1}100%{transform:translate(44px,-42px);opacity:0}}
+.belt{animation:belt 1s linear infinite}.dash{animation:dash 1.2s linear infinite}.shav{animation:shav 1.1s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.belt,.dash,.shav{animation:none}}
+@media (max-width:520px){.cap{flex-direction:column;gap:2px}.cap span,.cap span:nth-child(2),.cap span:last-child{text-align:left}}
+</style></head><body><main>
+<header class="hd"><h1>Bar tolerance lab</h1><span>Steel bar sizes and ISO 286 h and k tolerances</span></header>
+<p>How do we know a steel bar is the right size? Learn what <b>h</b> and <b>k</b> tolerances mean, see how bars are peeled and drawn, then test yourself with a caliper.</p>
+<div class="tabs" role="tablist">
+<button role="tab" data-t="learn" aria-selected="true">1. Learn</button>
+<button role="tab" data-t="make" aria-selected="false">2. Make bar</button>
+<button role="tab" data-t="meas" aria-selected="false">3. Measure</button></div>
+
+<section id="learn" class="card">
+<h2>What is a tolerance?</h2>
+<p>No machine makes a bar exactly 40.000 mm. So the customer says how far off is allowed. This is the ISO 286 system. The size you order is the <b>nominal</b> size. The letter says <b>which side</b> of nominal the bar may land on. The number (the grade) says <b>how wide</b> the allowed band is. Bigger number, wider band, easier to make.</p>
+<div id="lc"></div><div id="lout"></div>
+</section>
+
+<section id="make" class="card hide">
+<h2>Make a bar</h2>
+<div class="row"><span style="font-weight:600;min-width:9.5em">Process</span>
+<button class="chip" id="mp" aria-pressed="true">Peel / turn (straight bar, 22–105 mm)</button>
+<button class="chip" id="md" aria-pressed="false">Bright draw (coil, 15.5–52 mm)</button></div>
+<p>Choose a process and a size, then set the machine and make five bars. Aim for all green dots inside the blue band.</p>
+<div id="mx"></div>
+<div id="mc"></div>
+<div class="row"><label for="tg">Machine setting</label><input type="range" id="tg"><span class="big" id="tgv"></span></div>
+<div class="row"><button class="act" id="run">Make batch of 5</button><button class="act" id="tool" style="background:var(--mute)">Fit new bit</button><span id="mst"></span></div>
+<div class="lim" id="strk" aria-live="polite"></div>
+<div id="mout"></div>
+</section>
+
+<section id="meas" class="card hide">
+<h2>Measure with a caliper</h2>
+<p>Each bar has a size to meet. Close the jaws on the bar, log the reading, turn the bar and log again. A bar is only good if <b>every</b> diameter is inside the limits, so check for ovality (out of round). Then accept or reject.</p>
+<div class="row"><span class="big" id="spec"></span></div>
+<div class="lim" id="mlim"></div>
+<svg viewBox="0 0 760 280" role="img" aria-label="Caliper jaws around a round bar" id="cal"></svg>
+<div id="err"></div>
+<p style="color:var(--mute);font-size:.9rem;margin:0">The jaw movement is magnified so you can see it.</p>
+<div class="row"><span class="lcd" id="lcd"></span><span id="touch"></span></div>
+<div class="row"><button class="act" id="logb">Log reading</button><button class="act" id="turn" style="background:var(--mute)">Turn bar 45°</button><span id="pos"></span></div>
+<p id="log"></p>
+<div class="row"><label for="jaw">Jaw opening</label>
+<button class="chip" data-s="-0.1">−0.1</button><button class="chip" data-s="-0.01">−0.01</button>
+<input type="range" id="jaw" min="-0.45" max="0.7" step="0.01" value="0.7">
+<button class="chip" data-s="0.01">+0.01</button><button class="chip" data-s="0.1">+0.1</button></div>
+<div class="row"><button class="act ok" id="acc" disabled>Accept bar</button><button class="act bad" id="rej" disabled>Reject bar</button>
+<span class="big" id="score"></span><span id="brk" style="color:var(--mute)"></span></div>
+<div id="fb"></div>
+<p style="color:var(--mute);font-size:.95rem">A caliper reads to 0.01 mm. For a bar right on a limit, a micrometer is used instead.</p>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),IT={9:[43,52,62,74,87],10:[70,84,100,120,140],11:[110,130,160,190,220],12:[180,210,250,300,350]};
+const ri=n=>n<=18?0:n<=30?1:n<=50?2:n<=80?3:4,
+lim=(n,l,g)=>{const t=IT[g][ri(n)]/1000;return l=='h'?{lo:n-t,hi:n,t}:{lo:n,hi:n+t,t}},
+f3=x=>x.toFixed(3),f2=x=>x.toFixed(2),rnd=(a,b)=>a+Math.random()*(b-a),
+gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*2;
+// tabs
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));
+ ['learn','make','meas'].forEach(i=>$('#'+i).classList.toggle('hide',i!=b.dataset.t))});
+// shared spec controls
+function ctrl(el,o,cb){
+ const s={n:o.n,l:o.l||'h',g:o.g||10};
+ el.innerHTML=`<div class="row"><label for="${el.id}n">Nominal size</label><input type="range" id="${el.id}n" min="${o.min}" max="${o.max}" step="${o.step}" value="${s.n}"><span class="big" id="${el.id}nv"></span></div>
+ <div class="row"><span style="font-weight:600;min-width:9.5em">Letter</span><button class="chip" data-l="h">h: at or under</button><button class="chip" data-l="k">k: at or over</button></div>
+ <div class="row"><span style="font-weight:600;min-width:9.5em">Grade (band width)</span>${[9,10,11,12].map(g=>`<button class="chip" data-g="${g}">${g}</button>`).join('')}</div>`;
+ const up=()=>{el.querySelector('#'+el.id+'nv').textContent='Ø'+s.n+' '+s.l+s.g;
+  el.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==s.l));
+  el.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==s.g));cb(s)};
+ el.querySelector('input').oninput=e=>{s.n=+e.target.value;up()};
+ el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{s.l=b.dataset.l;up()});
+ el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{s.g=+b.dataset.g;up()});
+ up();return s}
+// band picture: dots optional. scale +/-0.4 mm
+function band(n,L,dots){
+ const X=d=>350+d*(300/0.4);let o=`<svg viewBox="0 0 700 ${dots?170:130}" role="img" aria-label="Tolerance band"><rect x="${X(L.lo-n)}" y="40" width="${(L.hi-L.lo)*750}" height="50" fill="var(--band)" stroke="var(--steel)" stroke-width="2"/>
+ <line x1="350" x2="350" y1="25" y2="105" stroke="var(--ink)" stroke-width="3"/><text x="350" y="20" text-anchor="middle" fill="var(--ink)" font-size="16">nominal ${n}</text>`;
+ for(let d=-0.4;d<=0.401;d+=0.1)o+=`<text x="${X(d)}" y="125" text-anchor="middle" fill="var(--mute)" font-size="14">${d>0?'+':''}${d.toFixed(1)}</text>`;
+ o+=`<text x="20" y="70" fill="var(--mute)" font-size="14">smaller</text><text x="680" y="70" text-anchor="end" fill="var(--mute)" font-size="14">bigger</text>`;
+ (dots||[]).forEach((v,i)=>{const ok=v>=L.lo-1e-9&&v<=L.hi+1e-9;o+=`<circle cx="${Math.max(10,Math.min(690,X(v-n)))}" cy="${150}" r="9" fill="${ok?'var(--ok)':'var(--bad)'}"/><text x="${Math.max(10,Math.min(690,X(v-n)))}" y="155" text-anchor="middle" fill="#fff" font-size="11">${i+1}</text>`});
+ return o+'</svg>'}
+// LEARN
+const LS=ctrl($('#lc'),{min:15.5,max:105,step:0.5,n:40},s=>{
+ const L=lim(s.n,s.l,s.g),side=s.l=='h'?'Zero is the top limit. The bar can be nominal or smaller, never bigger.':'Zero is the bottom limit. The bar can be nominal or bigger, never smaller.';
+ $('#lout').innerHTML=`<div class="lim"><div><small>Smallest allowed</small><span class="num">${f3(L.lo)}</span></div><div><small>Biggest allowed</small><span class="num">${f3(L.hi)}</span></div><div><small>Band width</small><span class="num">${f3(L.t)} mm</span></div></div>${band(s.n,L)}
+ <p><b>Ø${s.n} ${s.l}${s.g}</b>: ${side} The band is ${Math.round(L.t*1000)} thousandths of a millimetre wide. A human hair is about 70.</p>
+ <p style="color:var(--mute)">Rule of thumb: drawn bar is usually held to the tighter grades (9–11), peeled and turned bar to 10–12. The same grade gets wider as the bar gets bigger. For these grades k starts at zero and grows upward. Always check your product standard.</p>`});
+// MAKE
+let md='peel',MS,off=null,wear=0,runs=0,inRow=0,bestRow=0;
+try{bestRow=+localStorage.getItem('btl-best')||0}catch(e){}
+const showRow=()=>{$('#strk').innerHTML=`<div><small>Batches in a row, all in tolerance</small><span class="num">${inRow}</span></div><div><small>Record</small><span class="num">${bestRow}</span></div>`};
+const ST={peel:{min:22,max:105,step:1,n:50,sd:.12},draw:{min:15.5,max:52,step:.5,n:30,sd:.07}};
+const bit=()=>md=='peel'?'cutting bit':'die';
+function mkTool(){off=null;wear=0;runs=0;inRow=0;showRow();$('#mout').innerHTML='';$('#mst').textContent='';$('#tool').textContent='Fit new '+bit()}
+function belt(){let o='';for(let x=-40;x<760;x+=40)o+=`<line x1="${x}" x2="${x}" y1="55" y2="140" stroke="var(--ink)" stroke-width="3" opacity=".16"/>`;return `<g clip-path="url(#bc)"><g class="belt">${o}</g></g>`}
+function anim(m){
+ const sh=[0,1,2,3].map(i=>`<circle class="shav" style="animation-delay:${i*.28}s" cx="352" cy="64" r="3.5" fill="var(--mute)"/>`).join('');
+ if(m=='peel')return `<svg viewBox="0 0 700 190" role="img" aria-label="Animation: a black bar feeds through a rotating peeling head and leaves bright"><defs><clipPath id="bc"><rect x="0" y="65" width="350" height="60"/><rect x="350" y="69" width="350" height="52"/></clipPath></defs>
+ <rect x="0" y="65" width="350" height="60" fill="var(--black)"/><rect x="350" y="69" width="350" height="52" fill="var(--bright)" stroke="var(--steel)" stroke-width="2"/>${belt()}
+ <ellipse class="dash" cx="350" cy="95" rx="40" ry="78" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 7" opacity=".5"/>
+ <rect x="322" y="22" width="56" height="40" rx="5" fill="var(--steel)"/><rect x="322" y="128" width="56" height="40" rx="5" fill="var(--steel)"/>
+ <polygon points="340,62 362,62 352,72" fill="var(--bad)"/><polygon points="340,128 362,128 352,118" fill="var(--bad)"/>${sh}</svg>
+ <div class="cap"><span>Rough black bar feeds in</span><span>Rotating head with cutting bits</span><span>Bright bar comes out</span></div>`;
+ return `<svg viewBox="0 0 700 190" role="img" aria-label="Animation: a rod is pulled through a die and comes out smaller and bright"><defs><clipPath id="bc"><rect x="0" y="70" width="310" height="60"/><rect x="310" y="72" width="80" height="56"/><rect x="390" y="75" width="310" height="50"/></clipPath></defs>
+ <rect x="0" y="70" width="310" height="60" fill="var(--black)"/><rect x="310" y="72" width="80" height="56" fill="var(--bright)"/><rect x="390" y="75" width="310" height="50" fill="var(--bright)" stroke="var(--steel)" stroke-width="2"/>${belt()}
+ <polygon points="310,28 390,28 390,75 350,75 310,70" fill="var(--steel)"/><polygon points="310,162 390,162 390,125 350,125 310,130" fill="var(--steel)"/></svg>
+ <div class="cap"><span>Thicker rod from the coil</span><span>Pulled through the die</span><span>Smaller, smooth, bright bar</span></div>`}
+function setMode(m){md=m;$('#mp').setAttribute('aria-pressed',m=='peel');$('#md').setAttribute('aria-pressed',m=='draw');
+ $('#mx').innerHTML=anim(m)+(m=='peel'?`<p>A rotating head fitted with hard cutting bits peels the rough black skin from the bar as it feeds through. Set the bits too deep and the bar is too small. Too shallow and it is too big.</p>`:`<p>Coiled rod is cleaned, then pulled through a hard die with a smaller hole. The steel is squeezed to the die size and comes out smooth and bright. A worn die lets the bar come out bigger.</p>`);
+ MS=ctrl($('#mc'),{...ST[m],l:'h',g:10},s=>{MS=s;const t=$('#tg');
+  t.min=(s.n-.4).toFixed(3);t.max=(s.n+.4).toFixed(3);t.step=.005;t.value=s.n;$('#tgv').textContent=s.n.toFixed(3);mkTool()})}
+$('#mp').onclick=()=>setMode('peel');$('#md').onclick=()=>setMode('draw');
+$('#tg').oninput=e=>$('#tgv').textContent=(+e.target.value).toFixed(3);
+$('#tool').onclick=()=>{mkTool()};
+$('#run').onclick=()=>{
+ const L=lim(MS.n,MS.l,MS.g),b=IT[9][ri(MS.n)]/1000;
+ if(off===null)off=rnd(-.7,.7)*L.t;
+ const tg=+$('#tg').value,v=[];
+ for(let i=0;i<5;i++)v.push(tg+off+wear+gauss()*ST[md].sd*b);
+ wear+=.1*L.t;runs++;
+ const ok=v.filter(x=>x>=L.lo&&x<=L.hi).length,mean=v.reduce((a,c)=>a+c)/5,d=mean-(L.lo+L.hi)/2;
+ const tip=ok==5?`All five in tolerance. Run again: the ${bit()} is wearing, so bars creep bigger. Nudge the setting down to keep up.`:
+  (Math.abs(d)<L.t*.15?'Bars are centred but the spread is wider than the band. Try a wider grade.':
+  `On average the bars are ${f3(Math.abs(d))} mm ${d>0?'too big. Lower':'too small. Raise'} the machine setting.`);
+ let rec='';if(ok==5){inRow++;if(inRow>bestRow){bestRow=inRow;rec=inRow>1?' New record!':'';try{localStorage.setItem('btl-best',bestRow)}catch(e){}}}else inRow=0;showRow();
+ $('#mout').innerHTML=band(MS.n,L,v)+`<div class="fb ${ok==5?'ok':'bad'}"><b>${ok} of 5 in tolerance.</b>${rec} ${tip}</div>`;
+ $('#mst').textContent='Batch '+runs}
+setMode('peel');showRow();
+// MEASURE
+let B,sc=0,tot=0,streak=0;
+const dia=th=>B.mean+B.ov/2*Math.cos(th*Math.PI/90);
+function newBar(){
+ const n=Math.round(rnd(15.5,105)*2)/2,l=Math.random()<.5?'h':'k',g=[9,10,11,12][Math.floor(Math.random()*4)],L=lim(n,l,g),t=L.t,r=Math.random();let mean,ov;
+ if(r<.4){ov=rnd(0,.4*t);mean=rnd(L.lo+ov/2+.006,L.hi-ov/2-.006)}
+ else if(r<.6){ov=rnd(0,.006);mean=L.lo-rnd(.012,.05)+ov/2}
+ else if(r<.8){ov=rnd(0,.006);mean=L.hi+rnd(.012,.05)-ov/2}
+ else{const e=rnd(.012,.04);ov=rnd(e+.006,Math.min(t+e-.006,e+.05));mean=Math.random()<.5?L.hi+e-ov/2:L.lo-e+ov/2}
+ B={broken:false,n,l,g,L,mean:Math.round(mean*1e4)/1e4,ov:Math.round(ov*1e4)/1e4,th:[0,45,90,135][Math.floor(Math.random()*4)],log:[],done:false};
+ B.dmax=B.mean+B.ov/2;B.dmin=B.mean-B.ov/2;
+ $('#spec').textContent=`Ø${n} ${l}${g}`;
+ $('#mlim').innerHTML=`<div><small>Smallest allowed</small><span class="num">${f3(L.lo)}</span></div><div><small>Biggest allowed</small><span class="num">${f3(L.hi)}</span></div>`;
+ $('#jaw').value=0.7;$('#fb').innerHTML='';draw()}
+let broken=0;
+function draw(){
+ const d=dia(B.th),dv=dia(B.th+90),s=+$('#jaw').value,want=B.n+s,sq=d-want;
+ if(sq>=.02&&!B.broken){B.broken=true;broken++;streak=0}
+ const gap=Math.max(want,d),tch=gap-d<1e-6,g=(gap-d)*250,rx=80+(d-B.mean)*250,ry=80+(dv-B.mean)*250,x1=250-rx,x2=250+rx+g,
+ c=B.broken?'var(--bad)':'var(--cal)',ln='var(--ink)',cy=178,th=B.th*Math.PI/180;
+ let tk='';for(let x=Math.ceil(x1/10)*10;x<750;x+=10)tk+=`<line x1="${x}" x2="${x}" y1="${x%50?60:52}" y2="70" stroke="${ln}" stroke-width="1.2"/>`;
+ $('#cal').innerHTML=`<ellipse cx="250" cy="${cy}" rx="${rx}" ry="${ry}" fill="var(--bright)" stroke="var(--black)" stroke-width="3"/>
+ <line x1="250" x2="${250+rx*Math.cos(th)}" y1="${cy}" y2="${cy-ry*Math.sin(th)}" stroke="var(--bad)" stroke-width="3" stroke-linecap="round"/><circle cx="250" cy="${cy}" r="4" fill="var(--bad)"/>
+ <path d="M${x1-30} 30H750V70H${x1-30}Z" fill="${c}" stroke="${ln}" stroke-width="2"/>${tk}
+ <path d="M${x1-30} 70H${x1}V248L${x1-4} 262H${x1-30}Z" fill="${c}" stroke="${ln}" stroke-width="2"/>
+ <path d="M${x2} 90H${x2+28}V262H${x2+4}L${x2} 248Z" fill="${c}" stroke="${ln}" stroke-width="2"/>
+ <rect x="${x2}" y="16" width="104" height="76" rx="8" fill="${c}" stroke="${ln}" stroke-width="2"/>
+ <rect x="${x2+10}" y="24" width="70" height="26" rx="3" fill="#c9d6b8" stroke="${ln}"/><text x="${x2+45}" y="44" text-anchor="middle" font-size="19" font-weight="700" font-family="monospace" fill="#1b2b14">${B.broken?'Err':f2(gap)}</text>
+ <circle cx="${x2+88}" cy="36" r="7" fill="none" stroke="${ln}" stroke-width="2"/><circle cx="${x2+60}" cy="76" r="12" fill="none" stroke="${ln}" stroke-width="2" stroke-dasharray="3 3"/>
+ ${B.broken?`<polyline points="${x2+14},120 ${x2+22},150 ${x2+10},175 ${x2+22},205" fill="none" stroke="#fff" stroke-width="3"/><polyline points="${x1-8},110 ${x1-18},140 ${x1-6},170" fill="none" stroke="#fff" stroke-width="3"/>`:''}`;
+ $('#lcd').textContent=B.broken?'Err':f2(gap);
+ $('#touch').textContent=B.broken?'':tch?'Jaws are on the bar. Log the reading.':'Keep closing the jaws.';
+ $('#err').innerHTML=B.broken?`<div class="fb bad" role="alert"><b>Error: caliper broken.</b> The jaws were forced shut on the bar. Squeezing bends the jaws and ruins every reading after. Close them until they just touch, then stop.<br><button class="act" id="newcal" style="margin-top:8px">Get a new caliper</button></div>`:'';
+ if(B.broken)$('#newcal').onclick=()=>{B.broken=false;$('#jaw').value=0.7;draw()};
+ $('#pos').textContent='Bar turned to '+B.th%180+'° (red mark)';
+ $('#jaw').disabled=$('#turn').disabled=B.broken;document.querySelectorAll('[data-s]').forEach(x=>x.disabled=B.broken);
+ $('#logb').disabled=B.broken||!tch||B.done||B.log.some(x=>x.th==B.th%180);
+ $('#acc').disabled=$('#rej').disabled=B.broken||B.log.length<2||B.done;
+ $('#brk').textContent=broken?` · calipers broken: ${broken}`:'';
+ const lg=B.log.map(x=>x.v),df=Math.max(...lg)-Math.min(...lg);
+ $('#log').innerHTML=lg.length?`Logged: ${B.log.map(x=>`<b>${f2(x.v)}</b> at ${x.th}°`).join(', ')}`+(lg.length>1?`. Difference: <b>${f2(df)} mm</b>${df>=.02?' (the bar is oval)':' (round enough)'}`:'. Turn the bar and log a second reading.'):'Log a reading, turn the bar, then log another.'}
+$('#jaw').oninput=draw;
+$('#logb').onclick=()=>{B.log.push({th:B.th%180,v:Math.round(dia(B.th)*100)/100});draw()};
+$('#turn').onclick=()=>{$('#jaw').value=0.7;B.th=(B.th+45)%180;draw()};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const j=$('#jaw');j.value=Math.max(j.min,Math.min(j.max,+j.value+ +b.dataset.s)).toFixed(2);draw()});
+function judge(acc){
+ B.done=true;const ok=B.dmin>=B.L.lo&&B.dmax<=B.L.hi,right=acc==ok;tot++;right?(sc++,streak++):streak=0;
+ const why=ok?'every diameter is inside the band, so accept it':(B.dmax>B.L.hi?'a diameter is too big, so reject it':'a diameter is too small, so reject it'),
+ lg=B.log.map(x=>x.v),miss=B.ov>=.02&&Math.max(...lg)-Math.min(...lg)<B.ov*.6;
+ $('#score').textContent=`Score ${sc}/${tot}`+(streak>2?` · streak ${streak}`:'');
+ $('#fb').innerHTML=`<div class="fb ${right?'ok':'bad'}"><b>${right?'Correct.':'Not quite.'}</b> Biggest diameter ${f3(B.dmax)}, smallest ${f3(B.dmin)}${B.ov>=.02?` (out of round by ${f3(B.ov)})`:''}. Allowed ${f3(B.L.lo)} to ${f3(B.L.hi)}: ${why}.${miss?' This bar was oval and your readings did not show it. Measure at a different angle.':''}<br><button class="act" id="nx" style="margin-top:8px">Next bar</button></div>`;
+ $('#nx').onclick=newBar;$('#nx').focus();draw()}
+$('#acc').onclick=()=>judge(true);$('#rej').onclick=()=>judge(false);
+newBar();
+</script></body></html>
